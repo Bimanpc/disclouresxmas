@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ἑλληνικὸς XPS → PDF Μετατροπεύς</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Georgia, serif;
+    background: #101827;
+    color: #f5e6bd;
+}
+
+header {
+    text-align: center;
+    padding: 25px;
+    background: linear-gradient(120deg,#30200e,#78521c);
+    border-bottom: 3px solid #d5ad55;
+}
+
+header h1 {
+    font-size: 30px;
+    margin: 5px;
+}
+
+header p {
+    color: #e8cf91;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.panel {
+    background: #1d293b;
+    border: 1px solid #b18b46;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px #0005;
+}
+
+h2 {
+    color: #e6bd69;
+}
+
+.upload {
+    border: 2px dashed #d5ad55;
+    padding: 35px;
+    text-align: center;
+    border-radius: 10px;
+    background: #26364b;
+}
+
+input[type=file] {
+    margin: 20px;
+    max-width: 100%;
+}
+
+button {
+    background: linear-gradient(120deg,#a87827,#e3bd68);
+    color: #211609;
+    border: none;
+    padding: 12px 20px;
+    margin: 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #101827;
+    color: white;
+    border: 1px solid #b18b46;
+    border-radius: 6px;
+}
+
+#status {
+    color: #8de0a0;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #b7a47c;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏛 Ἑλληνικὸς Μετατροπεύς</h1>
+    <p>Τεχνητὴ Νοημοσύνη • XPS εἰς PDF</p>
+    <p>Ancient Greek AI Document Converter</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+    <h2>📜 Ἐπιλογὴ Ἀρχείου XPS</h2>
+
+    <div class="upload">
+        <p>Ἐπίλεξον τὸ ἀρχεῖον σου (.XPS ή .OXPS)</p>
+        <input type="file" id="xpsFile"
+               accept=".xps,.oxps">
+        <p id="fileName">Οὐδὲν ἀρχεῖον ἐπελέγη.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>⚙ Ῥυθμίσεις Μετατροπῆς</h2>
+
+    <label>Ποιότης PDF</label>
+    <select id="quality">
+        <option value="high">Ὑψηλὴ ποιότης</option>
+        <option value="medium">Μέση ποιότης</option>
+        <option value="low">Χαμηλὴ ποιότης</option>
+    </select>
+
+    <label>Μέγεθος σελίδος</label>
+    <select id="pageSize">
+        <option value="A4">A4</option>
+        <option value="A3">A3</option>
+        <option value="Letter">Letter</option>
+    </select>
+
+    <button onclick="convertXPS()">
+        ⚡ Μετατροπὴ εἰς PDF
+    </button>
+
+    <button onclick="resetApp()">
+        Ἐπαναφορά
+    </button>
+
+    <div id="status">Ἕτοιμος πρὸς μετατροπήν.</div>
+</div>
+
+<div class="panel">
+    <h2>🤖 AI LLM Βοηθός</h2>
+
+    <p>Ἐρώτησον τὸν τεχνητὸν νοῦν περὶ τοῦ ἀρχείου σου.</p>
+
+    <textarea id="prompt" rows="4"
+    placeholder="Γράψε τὴν ἐρώτησίν σου..."></textarea>
+
+    <button onclick="askAI()">Ἐρώτησον τὸ AI</button>
+
+    <div id="aiAnswer"></div>
+</div>
+
+</div>
+
+<footer>
+    VPSAIDEV • Ἀρχαῖα Ἑλληνικὴ Τεχνολογία
+    <br>
+    XPS Document Converter © 2026
+</footer>
+
+<script>
+
+const fileInput = document.getElementById("xpsFile");
+
+fileInput.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if(file) {
+        document.getElementById("fileName").textContent =
+            "Ἀρχεῖον: " + file.name;
+    }
+});
+
+async function convertXPS() {
+
+    const file = fileInput.files[0];
+    const status = document.getElementById("status");
+
+    if(!file) {
+        status.textContent =
+            "Παρακαλῶ ἐπίλεξον ἀρχεῖον XPS.";
+        return;
+    }
+
+    status.textContent = "Ἡ μετατροπὴ ἐκτελεῖται...";
+
+    const formData = new FormData();
+
+    formData.append("xpsFile", file);
+    formData.append("quality",
+        document.getElementById("quality").value);
+    formData.append("pageSize",
+        document.getElementById("pageSize").value);
+
+    try {
+
+        const response = await fetch("convert.php", {
+            method: "POST",
+            body: formData
+        });
+
+        if(!response.ok) {
+            throw new Error("Conversion failed");
+        }
+
+        const blob = await response.blob();
+
+        if(blob.type !== "application/pdf") {
+            throw new Error("Invalid PDF response");
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = file.name.replace(/\.(xps|oxps)$/i, "") + ".pdf";
+
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+        status.textContent =
+            "Ἡ μετατροπὴ ἐπερατώθη ἐπιτυχῶς!";
+
+    } catch(error) {
+
+        status.textContent =
+            "Σφάλμα: " + error.message +
+            ". Ἔλεγξον τὸν διακομιστὴν μετατροπῆς.";
+    }
+}
+
+async function askAI() {
+
+    const prompt = document.getElementById("prompt").value;
+    const answer = document.getElementById("aiAnswer");
+
+    if(!prompt.trim()) {
+        answer.textContent = "Γράψε πρῶτον μίαν ἐρώτησιν.";
+        return;
+    }
+
+    answer.textContent = "Τὸ AI ἐπεξεργάζεται τὴν ἐρώτησιν...";
+
+    try {
+        const response = await fetch("ai.php", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({prompt: prompt})
+        });
+
+        if(!response.ok) throw new Error("AI service unavailable");
+
+        const data = await response.json();
+
+        answer.textContent = data.answer || "Οὐδεμία ἀπάντησις.";
+    } catch(error) {
+        answer.textContent =
+            "Ὁ AI διακομιστὴς δὲν εἶναι συνδεδεμένος. " +
+            "Πρόσθεσε τὸ ai.php καὶ τὸ LLM API.";
+    }
+}
+
+function resetApp() {
+    fileInput.value = "";
+    document.getElementById("fileName").textContent =
+        "Οὐδὲν ἀρχεῖον ἐπελέγη.";
+    document.getElementById("status").textContent =
+        "Ἕτοιμος πρὸς μετατροπήν.";
+    document.getElementById("aiAnswer").textContent = "";
+    document.getElementById("prompt").value = "";
+}
+
+</script>
+
+</body>
+</html>
